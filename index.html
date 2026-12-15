@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Customer churn and transaction recency</title>
+  <meta name="description" content="Compare customer churn across ten transaction windows and test how missing dates affect the difference.">
+  <link rel="stylesheet" href="assets/study.css">
+  <link rel="stylesheet" href="assets/churn.css">
+</head>
+<body class="study">
+<header class="lineup">
+  <a class="brand" href="./"><svg width="32" height="26" viewBox="0 0 32 26" fill="none" aria-hidden="true"><path d="M0 5h22M11 13h21M5 21h22" stroke="currentColor" stroke-width="2"/><g fill="currentColor"><circle cx="7" cy="5" r="4"/><circle cx="24" cy="13" r="4"/><circle cx="15" cy="21" r="4"/></g></svg>Banking research</a>
+  <nav><a href="#cohorts">Customer groups</a><a href="research/recency.pdf">Paper (PDF) ↗</a>
+    <button class="download" id="export" disabled>Download CSV ↓</button>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <p class="tag">Retail banking &nbsp; / &nbsp; 31 December 2019</p>
+    <h1>Customer churn and transaction recency</h1>
+    <p>Among customers with recorded dates, those with recent transactions had a higher churn rate. Could missing dates reverse that finding?</p>
+  </div>
+  <div id="results" role="status">Loading aggregate results…</div>
+  <noscript>Enable JavaScript to use the controls or open the paper above.</noscript>
+  <div id="interactive" hidden>
+    <div class="lineup">
+      <h2>How the gap changes with the cutoff</h2>
+      <label>Transaction cutoff<select id="days"></select></label>
+    </div>
+    <div class="columns">
+      <figure aria-label="Recent minus older churn rates in percentage points">
+        <div class="legend"><span>Recorded gap and 95% interval</span><span>Range with missing dates</span></div>
+        <div class="axis"><span>Days</span><div><span>−20</span><span>−10</span><span>0</span><span>+10</span><span>+20</span></div><span>Gap (pp)</span></div>
+        <div id="forest"></div>
+        <figcaption class="fine">Select a row to compare groups. Each gap is the recent rate minus the older rate in percentage points (pp). The vertical line marks equal rates.</figcaption>
+      </figure>
+      <aside class="panelnote" id="interpretation" aria-live="polite"></aside>
+    </div>
+    <section id="cohorts">
+      <h2>Who enters the comparison?</h2>
+      <div id="rates"></div>
+      <p class="fine" id="selection"></p>
+    </section>
+    <section>
+      <h2>Compare customers at the same vintage mix</h2>
+      <div id="strata"></div>
+      <p class="fine">The five groups keep tied vintage values together. The file does not specify the unit of vintage. Each weight uses all records, including missing dates. Rounding can change the displayed total.</p>
+      <details>
+        <summary>How to read the intervals and ranges</summary>
+        <p>Each rate has a Wilson interval. The crude gap uses a Newcombe interval. The adjusted gap combines score intervals across groups with fixed weights. Each 95% interval assumes independent records and fixed group sizes. The intervals apply to individual cutoffs. The ten comparisons use many of the same records.</p>
+        <p>The pale bands show the smallest and largest crude gaps possible if each customer with a missing date can enter either group. For the lower limit, put all undated churn flags in the older group and all other undated records in the recent group. Reverse the assignments for the upper limit.</p>
+      </details>
+    </section>
+  </div>
+</main>
+<footer>Data limits &nbsp; / &nbsp; The file has no churn date or rule for the churn flag. These comparisons describe this sample. They cannot establish cause or validate a forecast. <a href="research/recency.pdf">Read the methods</a>.</footer>
+<script type="module" src="assets/churn.js"></script>
+</body>
+</html>

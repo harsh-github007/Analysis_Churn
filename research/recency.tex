@@ -1,0 +1,168 @@
+\ifdefined\XeTeXversion
+  \DeclareFontFamily{TU}{ptm}{}
+  \DeclareFontShape{TU}{ptm}{m}{n}{<-> "Times\space New\space Roman:mapping=tex-text;"}{}
+  \DeclareFontShape{TU}{ptm}{m}{it}{<-> "Times\space New\space Roman\space Italic:mapping=tex-text;"}{}
+  \DeclareFontShape{TU}{ptm}{bx}{n}{<-> "Times\space New\space Roman\space Bold:mapping=tex-text;"}{}
+  \DeclareFontShape{TU}{ptm}{bx}{it}{<-> "Times\space New\space Roman\space Bold\space Italic:mapping=tex-text;"}{}
+  \DeclareFontShape{TU}{ptm}{b}{n}{<->ssub*ptm/bx/n}{}
+  \DeclareFontShape{TU}{ptm}{b}{it}{<->ssub*ptm/bx/it}{}
+  \DeclareFontShape{TU}{ptm}{m}{sc}{<->ssub*ptm/m/n}{}
+  \DeclareFontFamily{TU}{pcr}{}
+  \DeclareFontShape{TU}{pcr}{m}{n}{<-> "Courier\space New"}{}
+\fi
+\documentclass[journal]{IEEEtran}
+\usepackage{amsmath,amssymb,booktabs,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Transaction Recency and Bank Customer Churn Under Missing Dates},pdfauthor={}}
+\definecolor{teal}{HTML}{006355}
+\definecolor{slate}{HTML}{7B929B}
+\definecolor{umber}{HTML}{994326}
+\newtheorem{proposition}{Proposition}
+\newcommand{\pp}{\text{ pp}}
+\begin{document}
+\title{Transaction Recency and Bank Customer Churn Under Missing Dates}
+\author{}
+\maketitle
+
+\begin{abstract}
+A bank customer file contains 28,382 churn labels, but 3,223 customers lack a transaction date.
+Among customers with a date, the churn rate for recent activity exceeds that for older activity by 7.02 percentage points at a 182-day cutoff. A common distribution of account vintage reduces the difference to 7.00 points. If every undated customer could belong to either group, the full-sample difference ranges from $-2.95$ to $14.65$ points. An exact count inequality shows which assignments reverse the sign. These results distinguish uncertainty about missing group membership from sampling uncertainty in the observed comparison.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Bank customer churn, missing data, partial identification, standardization.
+\end{IEEEkeywords}
+
+\section{Question and sample}
+Does a positive association between recent transactions and churn survive a change in the composition of the two groups? We align the distributions of account vintage and bound the gap when customers with missing dates join either group.
+
+The input is the fixed file \texttt{churn\_analysis.csv}. Each of 28,382 customer identifiers occurs once. The binary variable $Y$ equals one for 5,260 customers (18.53\%). It records a churn label without a corresponding event date. We use \emph{rate} to mean the fraction with $Y=1$. The file lacks a follow-up period for estimating an incidence rate.
+
+Recorded dates range from 31 December 2018 through 31 December 2019. We measure days since the last transaction relative to the latter date. At cutoff $d$, customers with a recorded age of at most $d$ days form the recent group $R$. Longer intervals define group $O$. Table~\ref{tab:groups} retains undated customers as a third group.
+
+\begin{table}[!b]
+\centering
+\caption{Churn labels at the 182-day cutoff}
+\label{tab:groups}
+\begin{tabular}{@{}lrrrc@{}}
+\toprule
+Group & Customers & Positive & Rate (\%) & 95\% limits (\%)\\
+\midrule
+Recent & 22,041 & 4,538 & 20.59 & $[20.06,21.13]$\\
+Older & 3,118 & 423 & 13.57 & $[12.41,14.81]$\\
+Missing date & 3,223 & 299 & 9.28 & $[8.32,10.33]$\\
+\midrule
+All & 28,382 & 5,260 & 18.53 & $[18.09,18.99]$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The recorded group has 4,961 positive labels in 25,159 records (19.72\%). This rate exceeds the undated rate by 10.44 percentage points (95\% limits 9.28 to 11.52). The groups differ, but the mechanism behind missing dates remains unknown~\cite{rubin}.
+
+\section{Recorded-date contrasts}
+\subsection{Comparison at a common vintage distribution}
+Write $y_g$ for the number of positive labels and $n_g$ for the size of group $g$. Let $\hat p_g=y_g/n_g$. Our unweighted contrast is $D=100(\hat p_R-\hat p_O)$ in percentage points.
+
+The file contains a numeric \texttt{vintage} field without a verified time unit. We rank this field across all customers. Cut points at nearest-rank quintiles are 1900, 2088, 2211 and 2318 in source units. We keep ties in the lower band. For band $s$, its weight $w_s$ is the fraction of all records in that band, including those without dates. Let $\hat p_{gs}$ denote the observed churn fraction for group $g$ within band $s$. The standardized contrast is
+\begin{equation}
+ D_{\rm std}=100\sum_{s=1}^{5} w_s(\hat p_{Rs}-\hat p_{Os}).
+ \label{eq:std}
+\end{equation}
+Both groups occur in every band at all ten cutoffs. The analysis stops if either outcome count falls below ten in a comparison cell. Common weights isolate the effect of changing the vintage mix. The within-band rates still exclude missing dates.
+
+\subsection{Pointwise uncertainty}
+For each proportion $\hat p_j$ with count $n_j$, we invert the score inequality~\cite{wilson}
+\begin{equation}
+ n_j(\hat p_j-p)^2 \leq z^2p(1-p),\qquad z=\Phi^{-1}(0.975)
+\end{equation}
+to obtain Wilson limits $L_j$ and $U_j$. For a fixed linear combination $T=\sum_j a_j\hat p_j$, set $(b_j,c_j)=(L_j,U_j)$ for positive $a_j$ and $(U_j,L_j)$ for negative $a_j$. The method of variance estimates recovery~\cite{newcombe,zou} gives the approximate 95\% limits
+\begin{align}
+ T_{\rm low}&=T-\sqrt{\sum_j a_j^2(\hat p_j-b_j)^2},\nonumber\\
+ T_{\rm high}&=T+\sqrt{\sum_j a_j^2(\hat p_j-c_j)^2}.
+ \label{eq:mover}
+\end{align}
+For~\eqref{eq:std}, the two coefficients in band $s$ are $100w_s$ and $-100w_s$. This calculation assumes independent binomial observations conditional on the cell sizes and treats the bands and weights as fixed. The file gives no sampling design. These intervals describe a working model for repeated samples. They do not measure uncertainty about the missing dates.
+
+\subsection{Results}
+At 182 days, the observed difference is 7.02 points (95\% limits 5.67 to 8.30). Within-band differences range from 5.89 to 7.92 points. Applying common weights yields rates of 20.59\% and 13.59\%. Their difference is 7.00 points (95\% limits 5.59 to 8.23). Reweighting reduces the unrounded gap by only 0.025 points.
+
+\section{Sensitivity to unobserved recency}
+\subsection{Sharp bounds}
+Suppose each undated record has a latent transaction date that would put it in one of the two groups. Of the undated records, $m_1=299$ have positive labels and $m_0=2{,}924$ have negative labels. Assign $a$ positives and $b$ negatives to $R$, and assign the rest to $O$. The full-sample crude gap in fraction units is
+\begin{equation}
+ g(a,b)=\frac{y_R+a}{n_R+a+b}-
+ \frac{y_O+m_1-a}{n_O+m_1+m_0-a-b}.
+ \label{eq:gap}
+\end{equation}
+
+\begin{proposition}
+For all feasible integer allocations,
+\[
+ g(0,m_0)\leq g(a,b)\leq g(m_1,0).
+\]
+Both endpoints are attainable.
+\end{proposition}
+\begin{IEEEproof}
+Moving a positive label from $O$ to $R$ weakly raises the first fraction and weakly lowers the second. Moving a negative label has the reverse effect. Thus $g$ increases weakly in $a$ and decreases weakly in $b$. Each extremal allocation adds every undated record to one of the two groups, leaves dated records in place and attains its stated limit.
+\end{IEEEproof}
+
+At 182 days, the two endpoints are $-2.95$ and $14.65$ points. They bound the crude contrast after completing the sample. The interval in~\eqref{eq:mover} for $D_{\rm std}$ addresses a separate question about observed rates under a fixed weighting rule.
+
+\subsection{When can the sign reverse?}
+Let $N=28{,}382$ and $Y_+=5{,}260$. The total rate $Y_+/N$ is a weighted mean of the two completed rates. The recent rate is no greater than the older rate exactly when it is no greater than the total rate. Cross multiplication yields
+\begin{equation}
+ Y_+ b \geq Ny_R-Y_+n_R+(N-Y_+)a.
+ \label{eq:tipping}
+\end{equation}
+At 182 days, the right side is $12{,}861{,}856+23{,}122a$. Even if $a=0$, at least 2,446 of the 2,924 undated negatives must join $R$ to remove the positive sign. If at least 109 undated positives join $R$, no feasible value of $b$ can reverse it. Thus sign reversal is possible, but requires a specific pattern of selection.
+
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=0.194cm,y=0.46cm,font=\footnotesize]
+\foreach \x in {-15,-10,-5,0,5,10,15} {
+ \draw[gray!30] (\x,-.5)--(\x,9.5);
+ \node[below] at (\x,-.5) {$\x$};
+}
+\draw[black!60,densely dashed] (0,-.5)--(0,9.5);
+\foreach \d/\k/\lo/\hi/\m in {
+ 30/9/-4.876/6.290/.789,60/8/-2.734/8.963/3.128,
+ 90/7/-1.828/10.927/4.663,120/6/-1.769/12.326/5.592,
+ 150/5/-1.967/13.535/6.433,182/4/-2.952/14.651/7.023,
+ 210/3/-4.537/15.460/7.254,240/2/-6.572/16.353/7.659,
+ 270/1/-9.911/17.157/7.793,300/0/-15.687/18.253/8.419} {
+ \node[left] at (-16.8,\k) {\d};
+ \draw[slate,line width=1pt] (\lo,\k)--(\hi,\k);
+ \draw[slate] (\lo,\k-.13)--(\lo,\k+.13) (\hi,\k-.13)--(\hi,\k+.13);
+ \fill[teal] (\m,\k) circle (1.85pt);
+}
+\draw[umber,line width=1.3pt] (-2.952,4)--(14.651,4);
+\fill[umber] (7.023,4) circle (2.25pt);
+\node at (-18.5,10.2) {Days};
+\node at (1,10.2) {Recent minus older (percentage points)};
+\end{tikzpicture}
+\caption{Dots show the crude difference among customers with recorded dates. Bars show the sharp bounds after allocation of all undated customers. The highlighted row uses 182 days. The dashed line marks zero.}
+\label{fig:cuts}
+\end{figure}
+
+\subsection{Changing the cutoff}
+The observed gap rises from 0.79 points at 30 days to 8.42 points at 300 days. At the same time the older group falls from 12,565 customers to 905. Adding up to 3,223 customers can change its denominator substantially. Every bar in Fig.~\ref{fig:cuts} crosses zero. A separate calculation applies at each cutoff. The ten comparisons reuse the same customers. The pointwise 95\% limits offer no simultaneous coverage guarantee. Selecting the threshold with the largest observed gap would change the inferential problem.
+
+\section{Scope and reproducibility}
+The file does not distinguish a lost transaction date from an account with no previous transaction. In the latter case, recency may be undefined. Such accounts require a separate category. The bounds apply only under the two-group completion assumption.
+
+A transaction could occur during account closure. The file has no churn timestamps to establish the order. A future validation study would need a scoring date, transaction histories available at that date, a subsequent label window and a later cohort with complete follow-up~\cite{kaufman}. The results here support a descriptive comparison only.
+
+The aggregate report contains the ten cutoffs, the counts, the vintage weights, the interval limits, the bounds and a SHA-256 digest of the input. To check the report against the source file, run this command from the project root.
+\begin{center}
+\small\texttt{python3 analysis/snapshot.py --check}
+\end{center}
+Omit the final flag to regenerate the report. Equation~\eqref{eq:tipping} requires only Table~\ref{tab:groups}. We also enumerated the $300\times2{,}925=877{,}500$ possible count pairs at 182 days. For each pair, we compared the sign of~\eqref{eq:gap} with~\eqref{eq:tipping} and tracked the minimum and maximum gap. This check reproduced both bounds and the sign criterion for every pair. Exactly 26,368 pairs yield a nonpositive gap. That count cannot be interpreted as a probability of sign reversal. Different count pairs represent different numbers of customer assignments, and the data supply no probability model for those assignments.
+
+\begin{thebibliography}{5}
+\bibitem{rubin} \href{https://doi.org/10.1093/biomet/63.3.581}{D. B. Rubin}, ``Inference and missing data,'' \emph{Biometrika}, vol. 63, no. 3, pp. 581--592, 1976.
+\bibitem{wilson} \href{https://doi.org/10.1080/01621459.1927.10502953}{E. B. Wilson}, ``Probable inference, the law of succession, and statistical inference,'' \emph{J. Amer. Statist. Assoc.}, vol. 22, no. 158, pp. 209--212, 1927.
+\bibitem{newcombe} \href{https://pubmed.ncbi.nlm.nih.gov/9595617/}{R. G. Newcombe}, ``Interval estimation for the difference between independent proportions: Comparison of eleven methods,'' \emph{Statist. Med.}, vol. 17, no. 8, pp. 873--890, 1998.
+\bibitem{zou} \href{https://doi.org/10.1016/j.csda.2008.09.033}{G. Y. Zou}, W. Huang, and X. Zhang, ``A note on confidence interval estimation for a linear function of binomial proportions,'' \emph{Comput. Statist. Data Anal.}, vol. 53, no. 4, pp. 1080--1085, 2009.
+\bibitem{kaufman} \href{https://doi.org/10.1145/2382577.2382579}{S. Kaufman}, S. Rosset, C. Perlich, and O. Stitelman, ``Leakage in data mining: Formulation, detection, and avoidance,'' \emph{ACM Trans. Knowl. Discov. Data}, vol. 6, no. 4, Art. no. 15, 2012.
+\end{thebibliography}
+\end{document}
