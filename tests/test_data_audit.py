@@ -174,6 +174,7 @@ class DataAudit(unittest.TestCase):
         for result in data["scenarios"]:
             self.assertEqual(result["overlapN"], len(self.rows))
             self.assertEqual(len(result["strata"]), 5)
+            signed_rates = []
             for group, recent in [("recent", True), ("older", False)]:
                 pooled, weighted = [], 0
                 for cell, left, right in zip(result["strata"], bands, bands[1:]):
@@ -185,9 +186,21 @@ class DataAudit(unittest.TestCase):
                     self.assertAlmostEqual(cell["weight"], 100 * weight)
                     self.check_rate(cell[group], outcomes)
                     weighted += weight * sum(outcomes) / len(outcomes)
+                    # A negative coefficient exchanges the lower and upper score limits.
+                    scale = (100 if recent else -100) * weight
+                    rate = scale * sum(outcomes) / len(outcomes)
+                    lo, hi = sorted(scale * x for x in wilson(sum(outcomes), len(outcomes)))
+                    signed_rates.append((rate, rate - lo, hi - rate))
                     pooled.extend(outcomes)
                 self.check_rate(result[group], pooled)
                 self.assertAlmostEqual(result["standard" + group.title()], 100 * weighted)
+            with self.subTest(days=result["days"]):
+                rates, lower, upper = zip(*signed_rates)
+                estimate = math.fsum(rates)
+                adjusted = result["adjusted"]
+                self.assertAlmostEqual(adjusted["estimate"], estimate)
+                self.assertAlmostEqual(adjusted["low"], estimate - math.hypot(*lower))
+                self.assertAlmostEqual(adjusted["high"], estimate + math.hypot(*upper))
 
 
 if __name__ == "__main__":
